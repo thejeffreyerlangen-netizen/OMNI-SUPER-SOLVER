@@ -30,44 +30,62 @@ C_CRIT = 1.0
 
 
 def weg1_symplektisch(state_6d: np.ndarray) -> dict:
-    """Liouville: det(J) ≡ 1 für Hamilton-Fluss im 6D-Phasenraum."""
-    q, p = state_6d[:3].copy(), state_6d[3:].copy()
+    """Leapfrog-Jakobimatrix analytisch, numerisch und symplektisch prüfen."""
+    if state_6d.shape != (6,):
+        raise ValueError(f"Erwartet 6D-Vektor, erhalten: {state_6d.shape}")
+
     dt = 1e-3
-    # leapfrog / Störmer–Verlet (symplektisch)
-    p_half = p - 0.5 * dt * (OMEGA**2 * q)
-    q_n = q + dt * p_half
-    p_n = p_half - 0.5 * dt * (OMEGA**2 * q_n)
-    # Numerische Jacobimatrix des Leapfrog-Schritts per zentralen Differenzen
-    eps = 1e-8
+    omega_squared = OMEGA**2
+    identity = np.eye(3)
+    zero = np.zeros((3, 3))
+    a = 1.0 - 0.5 * dt**2 * omega_squared
+    b = dt
+    c = -dt * omega_squared * (1.0 - 0.25 * dt**2 * omega_squared)
+    d = a
+    jacobian = np.block([[a * identity, b * identity], [c * identity, d * identity]])
+    det_j = float(np.linalg.det(jacobian))
+
+    def leapfrog_step(state):
+        q, p = state[:3], state[3:]
+        p_half = p - 0.5 * dt * omega_squared * q
+        q_next = q + dt * p_half
+        p_next = p_half - 0.5 * dt * omega_squared * q_next
+        return np.concatenate((q_next, p_next))
+
+    eps = 1e-5
     cols = []
     for i in range(6):
-        ds = np.zeros(6)
-        ds[i] = eps
-        s0 = state_6d
-        # ein Schritt
-        def step(s):
-            qq, pp = s[:3], s[3:]
-            ph = pp - 0.5 * dt * (OMEGA**2 * qq)
-            qn = qq + dt * ph
-            pn = ph - 0.5 * dt * (OMEGA**2 * qn)
-            return np.concatenate([qn, pn])
-        cols.append((step(s0 + ds) - step(s0 - ds)) / (2 * eps))
-    J_num = np.column_stack(cols)
-    det_j = float(np.linalg.det(J_num))
-    err = abs(det_j - 1.0)
+        offset = np.zeros(6)
+        offset[i] = eps
+        cols.append(
+            (leapfrog_step(state_6d + offset) - leapfrog_step(state_6d - offset))
+            / (2.0 * eps)
+        )
+    jacobian_numerical = np.column_stack(cols)
+    det_j_numerical = float(np.linalg.det(jacobian_numerical))
+    fd_residual = abs(det_j_numerical - det_j)
+    omega_matrix = np.block([[zero, identity], [-identity, zero]])
+    omega_residual = float(
+        np.linalg.norm(jacobian.T @ omega_matrix @ jacobian - omega_matrix, ord="fro")
+    )
+    err = abs(det_j - 1.0) + fd_residual + omega_residual
     return {
         "weg": 1,
         "name": "Symplektische Liouville-Invarianz",
-        "formel": "det(J) = 1,  J = DΦ_t  (Hamilton-Fluss Φ_t)",
-        "latex": r"\det J(\Phi_t) \equiv 1",
+        "formel": "det(J) ≈ 1,  J = DΦ_dt (Leapfrog-Schritt)",
+        "latex": r"\det J(\Phi_{\Delta t}) \approx 1",
         "det_J": det_j,
+        "det_J_numerisch": det_j_numerical,
+        "finite_difference_residual": fd_residual,
+        "symplektischer_residual_omega": omega_residual,
         "residuum": err,
         "klartext": (
-            f"Phasenraumvolumen bleibt erhalten: det(J)={det_j:.10f}. "
-            f"Abweichung vom Idealwert 1 beträgt {err:.3e}."
+            f"Leapfrog-Jakobi: det(J) analytisch={det_j:.16f}, "
+            f"numerisch={det_j_numerical:.12f}; FD-Residuum={fd_residual:.3e}; "
+            f"Omega-Residuum={omega_residual:.3e}."
         ),
         "ast_tokens": ["DET", "J", "EQ", "1", "HAMILTON_FLOW", "LIOUVILLE"],
-        "status": "OK" if err < 1e-6 else "CHECK",
+        "status": "OK" if err < 1e-6 and omega_residual < 1e-10 else "CHECK",
     }
 
 

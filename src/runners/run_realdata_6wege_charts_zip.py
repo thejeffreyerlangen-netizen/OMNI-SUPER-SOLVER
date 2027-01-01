@@ -58,25 +58,46 @@ LIV_BOUND = 4.8e-24
 
 
 def path1(state):
-    q, p = state[:3], state[3:]
+    if state.shape != (6,):
+        raise ValueError(f"Erwartet 6D-Vektor, erhalten: {state.shape}")
+
     dt = 1e-3
-    ph = p - 0.5 * dt * (OMEGA**2 * q)
-    qn = q + dt * ph
-    pn = ph - 0.5 * dt * (OMEGA**2 * qn)
-    # analytisch det=1 für linearen Hamilton-Schritt; numerische FD-Kontrolle
-    eps = 1e-8
-    cols = []
-    def step(s):
-        qq, pp = s[:3], s[3:]
-        ph = pp - 0.5 * dt * (OMEGA**2 * qq)
-        qn = qq + dt * ph
-        pn = ph - 0.5 * dt * (OMEGA**2 * qn)
+    omega_squared = OMEGA**2
+    identity = np.eye(3)
+    zero = np.zeros((3, 3))
+    a = 1.0 - 0.5 * dt**2 * omega_squared
+    b = dt
+    c = -dt * omega_squared * (1.0 - 0.25 * dt**2 * omega_squared)
+    d = a
+    jacobian = np.block([[a * identity, b * identity], [c * identity, d * identity]])
+    det_j = float(np.linalg.det(jacobian))
+
+    def leapfrog_step(s):
+        q, p = s[:3], s[3:]
+        ph = p - 0.5 * dt * omega_squared * q
+        qn = q + dt * ph
+        pn = ph - 0.5 * dt * omega_squared * qn
         return np.concatenate([qn, pn])
+
+    eps = 1e-5
+    cols = []
     for i in range(6):
-        ds = np.zeros(6); ds[i] = eps
-        cols.append((step(state + ds) - step(state - ds)) / (2 * eps))
-    det_j = float(np.linalg.det(np.column_stack(cols)))
-    return det_j, abs(det_j - 1.0)
+        offset = np.zeros(6)
+        offset[i] = eps
+        cols.append((leapfrog_step(state + offset) - leapfrog_step(state - offset)) / (2 * eps))
+    det_j_numerical = float(np.linalg.det(np.column_stack(cols)))
+    fd_residual = abs(det_j_numerical - det_j)
+    omega_matrix = np.block([[zero, identity], [-identity, zero]])
+    omega_residual = float(
+        np.linalg.norm(jacobian.T @ omega_matrix @ jacobian - omega_matrix, ord="fro")
+    )
+    return (
+        det_j,
+        abs(det_j - 1.0) + fd_residual + omega_residual,
+        det_j_numerical,
+        fd_residual,
+        omega_residual,
+    )
 
 
 def path2(grad):
@@ -129,7 +150,7 @@ def run_dataset(name, series, k, dens, note):
             chunk = series
         st = state_from_series(chunk)
         grad = float(np.linalg.norm(st[:3]))
-        det_j, e1 = path1(st)
+        det_j, e1, det_j_numerical, fd_residual, omega_residual = path1(st)
         ok2, e2 = path2(grad)
         amp, e3 = path3(0.01 + i * 0.001)
         damp, snr, e4 = path4(k)
@@ -140,6 +161,9 @@ def run_dataset(name, series, k, dens, note):
             "dataset": name,
             "window": i,
             "det_J": det_j,
+            "det_J_numerical": det_j_numerical,
+            "eps_w1_fd": fd_residual,
+            "symplectic_residual_omega": omega_residual,
             "eps_w1": e1,
             "sobolev_ok": ok2,
             "eps_w2": e2,
