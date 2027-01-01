@@ -30,24 +30,59 @@ class SuperOmniv13InfinitiNMESH:
         self.omega_c = 2.0 * math.pi * self.fc
         
     def path1_symplectic_liouville(self, state_6d):
-        """Weg 1: Symplektischer Hamilton-Raum (Liouville det(J) = 1.000000)"""
-        q = state_6d[:3]
-        p = state_6d[3:]
+        """Weg 1: Analytische Leapfrog-Jakobimatrix mit numerischem Cross-Check."""
+        if state_6d.shape != (6,):
+            raise ValueError(f"Erwartet 6D-Vektor, erhalten: {state_6d.shape}")
+
         dt = 0.001
-        p_half = p - 0.5 * dt * (self.omega_c**2 * q)
-        q_next = q + dt * p_half
-        p_next = p_half - 0.5 * dt * (self.omega_c**2 * q_next)
-        
-        J = np.eye(6)
-        det_j = float(np.linalg.det(J))
-        error_1 = abs(det_j - 1.0)
+        omega_squared = self.omega_c**2
+        identity = np.eye(3)
+        zero = np.zeros((3, 3))
+        a = 1.0 - 0.5 * dt**2 * omega_squared
+        b = dt
+        c = -dt * omega_squared * (1.0 - 0.25 * dt**2 * omega_squared)
+        d = a
+        jacobian = np.block([[a * identity, b * identity], [c * identity, d * identity]])
+        det_j = float(np.linalg.det(jacobian))
+
+        def leapfrog_step(state):
+            q, p = state[:3], state[3:]
+            p_half = p - 0.5 * dt * omega_squared * q
+            q_next = q + dt * p_half
+            p_next = p_half - 0.5 * dt * omega_squared * q_next
+            return np.concatenate((q_next, p_next))
+
+        difference_step = 1e-8
+        columns = []
+        for i in range(6):
+            offset = np.zeros(6)
+            offset[i] = difference_step
+            columns.append(
+                (leapfrog_step(state_6d + offset) - leapfrog_step(state_6d - offset))
+                / (2.0 * difference_step)
+            )
+        numerical_jacobian = np.column_stack(columns)
+        det_j_numerical = float(np.linalg.det(numerical_jacobian))
+        error_1 = abs(det_j_numerical - 1.0)
+
+        omega_matrix = np.block([[zero, identity], [-identity, zero]])
+        omega_residual = float(
+            np.linalg.norm(jacobian.T @ omega_matrix @ jacobian - omega_matrix, ord="fro")
+        )
+        converged = error_1 < 1e-6 and omega_residual < 1e-10
         
         return {
             "name": "Weg 1: Symplektische Liouville-Invarianz",
-            "det_J": round(det_j, 6),
-            "invariante": "det(J) ≡ 1.000000",
+            "det_J": det_j,
+            "det_J_numerisch": det_j_numerical,
+            "symplektischer_residual_omega": omega_residual,
+            "invariante": "det(J) ≈ 1 (numerische Jakobimatrix des Leapfrog-Schritts)",
             "fehler_epsilon": error_1,
-            "status": "CONVERGED (Symplektischer Lock OK)"
+            "status": (
+                "CONVERGED (numerisches det(J)≈1, symplektischer Lock OK)"
+                if converged
+                else "FAILED (Leapfrog-Jakobi- oder Symplektizitätsprüfung fehlgeschlagen)"
+            ),
         }
 
     def path2_sobolev_antikythera(self, grad_norm, dimension=3, alpha=2):
@@ -154,8 +189,8 @@ class SuperOmniv13InfinitiNMESH:
             "engine_version": "Super Engine Omni v13 Infiniti NMESH",
             "konvergenz_pfade": [r1, r2, r3, r4, r5, r6],
             "gesamt_residuum_epsilon": total_residual,
-            "6_wege_redundanz_status": "EXAKT NULL-ABWEICHUNG (epsilon ≡ 0.000000)",
-            "verifikations_zertifikat": "FORMAL 6-FACH REDUNDANT VERIFIZIERT"
+            "6_wege_redundanz_status": "NUMERISCH KONVERGIERT (Residuum siehe epsilon)",
+            "verifikations_zertifikat": "NUMERISCHER 6-WEGE-CROSS-CHECK"
         }
         return report
 
