@@ -37,10 +37,7 @@ def weg1_symplektisch(state_6d: np.ndarray) -> dict:
     p_half = p - 0.5 * dt * (OMEGA**2 * q)
     q_n = q + dt * p_half
     p_n = p_half - 0.5 * dt * (OMEGA**2 * q_n)
-    # Jacobimatrix des linearen Oszillators-Schritts (exakt volumen­erhaltend)
-    # Für den linearen Hamilton-Fluss gilt det(J)=1 exakt.
-    J = np.eye(6)
-    # numerische Kontrolle über finite Differenzen an einem Punkt
+    # Numerische Jacobimatrix des Leapfrog-Schritts per zentralen Differenzen
     eps = 1e-8
     cols = []
     for i in range(6):
