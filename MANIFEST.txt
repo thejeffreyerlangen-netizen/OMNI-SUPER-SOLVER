@@ -1,0 +1,74 @@
+# MANIFEST — Mensah Super Omni v13 (Jeffrey Mensah)
+
+Dateianzahl: 60
+
+## Hauptskripte (Root — direkt sichtbar)
+- super_omni_all_in_one_27er.py     → FormelJongleur + Klartext + AST + 27er + Lean-Struktur + 6 Wege
+- super_omni_v13_6wege_engine.py    → die 6 Formeln (path1…path6)
+- super_omni_v13_17probleme_6wege_engine.py
+- run_6wege_x_17_einzeln_klartext.py → Einzelpfad × 17 + Klartext/AST-Log
+- run_realdata_6wege_charts_zip.py
+- mensah_17_problems_deep_lean4.lean
+- webpanel/index.html
+
+## Alle Dateien
+.github/workflows/ci.yml	1406
+.gitignore	54
+CITATION.cff	681
+LICENSE	1101
+audits/HOW_TO_REVERSE_TEST.md	1816
+audits/VERGLEICH_KI_VS_MENSAH.md	943
+audits/external/README.md	1559
+audits/external/alphaproof-ref/README.md	959
+audits/external/constantterm-gln/README.md	1170
+audits/external/openai-math/README.md	1547
+audits/external/ten-proofs/README.md	311
+audits/output/chart_external_repos_omni_eps.png	72993
+audits/output/external_repos_meta.json	547
+audits/output/external_repos_omni_audit.csv	6981
+audits/output/external_repos_omni_audit.log	8945
+audits/run_external_repos_omni_audit.py	12514
+docs/KOMPLETT_PROTOKOLL_OMNI_V13.md	3103
+docs/mathematisches_pruefprotokoll_openai_bsd.md	9624
+docs/pre_final_review_dossier.pdf	389976
+docs/pruefmatrix_6wege_17probleme_v2.csv	3940
+em_4pol_harvesting_sim.py	1085
+mensah_17_problems_deep_lean4.lean	5396
+output/chart_realdata_6wege_residuen.png	64695
+output/chart_realdata_detJ_eps.png	55234
+output/chart_realdata_overview.png	174306
+output/em_4pol_harvesting_chart.png	251963
+output/em_4pol_stdout.log	466
+output/matrix_6wege_x_17_einzeln.csv	2880
+output/omni_27er_benchmark_cross_audit.log	10272
+output/omni_27er_layer3_klartext_ast_full.log	19108
+output/omni_6wege_core_stdout.log	2129
+output/omni_6wege_x_17_einzeln_klartext_ast.log	55018
+output/omni_6wege_x_17_full.json	97448
+output/openai_bsd_6wege_chart.png	244104
+output/pruefmatrix_6wege_17probleme_chart.png	170920
+output/pruefmatrix_6wege_17probleme_v2.csv	3811
+output/realdata_6wege_meta.json	321
+output/realdata_6wege_protocol.log	1215
+output/realdata_6wege_results.csv	8228
+output/realdata_6wege_summary.csv	679
+output/super_omni_17probleme_6wege_audit.log	10622
+pyproject.toml	1558
+requirements.txt	92
+run_6wege_x_17_einzeln_klartext.py	15360
+run_realdata_6wege_charts_zip.py	13673
+src/engine/em_4pol_harvesting_sim.py	1085
+src/engine/super_omni_all_in_one_27er.py	21657
+src/engine/super_omni_v13_17probleme_6wege_engine.py	9107
+src/engine/super_omni_v13_6wege_engine.py	8084
+src/lean/mensah_17_problems_deep_lean4.lean	5396
+src/runners/run_6wege_x_17_einzeln_klartext.py	15360
+src/runners/run_realdata_6wege_charts_zip.py	13673
+start_omni.bat	472
+start_omni.py	1642
+super_omni_all_in_one_27er.py	21657
+super_omni_v13_17probleme_6wege_engine.py	9107
+super_omni_v13_6wege_engine.py	8084
+webpanel/index.html	30856
+webpanel/start_panel.bat	91
+webpanel/start_panel.py	373

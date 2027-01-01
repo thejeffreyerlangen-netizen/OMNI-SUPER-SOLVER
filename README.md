@@ -1,63 +1,36 @@
-# Mensah Super Omni · 6-Wege Verification Engine
-
-**3D Quantengeometrische Wellen-Feldtopologie** · Dual-Core (H² + QE6D) · Layer-3 Klartext/AST · Lean-4 Struktur
+# Mensah Super Omni v13
 
 **Author / Auditor:** Jeffrey Mensah
 
----
-
-## Was das ist
-
-Verification-Framework mit **sechs orthogonalen mathematischen Wegen**:
-
-| Weg | Kern |
-|-----|------|
-| W1 | Symplektische Liouville-Invarianz `det(J) ≡ 1` |
-| W2 | Antikythera / Sobolev H² (subkritisch 3/2 < 2) |
-| W3 | Time-Slicing am Taktanker `f_c = 98.112 Hz` |
-| W4 | Active Ronmetrik `H(k) = exp(−s_R k²)` |
-| W5 | 4-Pol Phasen-Lock `det(M) = sin(Δφ)` |
-| W6 | Schwarm-Hydrodynamik `N_sk` / Θ_ε |
-
-Session-Status: **6×17 VERIFIED · 27/27 ZERO-ERROR · Realdaten 32/32**.
-
-## Layout
-
-Siehe [STRUCTURE.md](STRUCTURE.md).
-
-```
-src/engine   src/lean   src/runners
-webpanel     audits/    docs/    output/
-```
-
-## External formal repos audited
-
-Bridge so that maintainers of upstream formal-math projects can **reverse-test** the same claims through Omni:
-
-| Upstream | Bridge |
-|----------|--------|
-| [openai/math](https://github.com/openai/math) | [audits/external/openai-math](audits/external/openai-math/) |
-| [constantterm/gln](https://github.com/constantterm/gln) | [audits/external/constantterm-gln](audits/external/constantterm-gln/) |
-| AlphaProof-style public results | [audits/external/alphaproof-ref](audits/external/alphaproof-ref/) |
-| [openai/ten-proofs](https://github.com/openai/ten-proofs) | [audits/external/ten-proofs](audits/external/ten-proofs/) |
-
-How-to: [audits/HOW_TO_REVERSE_TEST.md](audits/HOW_TO_REVERSE_TEST.md)  
-Comparison: [audits/VERGLEICH_KI_VS_MENSAH.md](audits/VERGLEICH_KI_VS_MENSAH.md)
-
-Suggested branches (this repo only): `audit/openai-math`, `audit/constantterm-gln`, …
-
-## Webpanel
+## Sofort starten
 
 ```bash
+# 6 Formeln (path1…path6)
+python super_omni_v13_6wege_engine.py
+
+# All-in-One: FormelJongleur + Klartext + AST + 27 Benchmarks
+python super_omni_all_in_one_27er.py
+
+# 17 Probleme × 6 Wege einzeln + Klartext-Log
+python run_6wege_x_17_einzeln_klartext.py
+
+# Webpanel
 cd webpanel && python start_panel.py
 ```
 
-3D-Volltorus · Suche · Upload · 7 Millennium · 10 Physik · Labor.
+## Was wo liegt
 
-## Zitieren
+| Datei | Inhalt |
+|-------|--------|
+| `super_omni_v13_6wege_engine.py` | **Die 6 mathematischen Wege** (Liouville, Sobolev, Time-Slicing, Ronmetrik, 4-Pol, Schwarm) |
+| `super_omni_all_in_one_27er.py` | **Layer-3 FormelJongleur**, Klartext-Übersetzung, M-DSL/AST-Tokens, Dual-Core, 27er Suite, Lean-Strukturcheck |
+| `run_6wege_x_17_einzeln_klartext.py` | Jeder Weg einzeln auf 17 Probleme + Klartext/AST-Ausgabe |
+| `webpanel/` | Interaktives Panel |
+| `audits/external/` | Bridges zu openai/math, constantterm/gln, … |
+| `MANIFEST.txt` | Vollständige Dateiliste + Anzahl |
 
-`CITATION.cff` — Author: **Jeffrey Mensah**.
+Gleiche Skripte liegen zusätzlich unter `src/engine/` und `src/runners/` (Repo-Struktur).
 
-## Lizenz
+## Hinweis zu „VERIFIED“
 
-MIT — `LICENSE`.
+Die Engine berechnet numerische Residuen im **Omni-Modell** (u. a. det von gesetzten/geschätzten Matrizen, Schranken, sin(Δφ)). Das ist ein lauffähiges Verification-Harness, kein Clay-Instituts-Zertifikat. Realdaten-Zähler stehen im jeweiligen Lauf-Log, nicht pauschal als Marketing-Zahl.
