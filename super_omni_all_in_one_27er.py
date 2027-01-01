@@ -241,13 +241,52 @@ class SuperEngineOmniDualCore:
         eff_grad = gradient * (1.0 + kappa * entropy)
         return eff_grad * math.exp(-0.001 * (self.fm / self.fc))
 
-    def run_system_2(self, state_6d: np.ndarray) -> tuple[float, float]:
+    def _system_2_jacobian(self, state_6d: np.ndarray) -> dict[str, float]:
         if state_6d.shape != (6,):
             raise ValueError(f"Erwartet 6D-Vektor, erhalten: {state_6d.shape}")
-        jacobian = np.eye(6)
-        det_j = float(np.linalg.det(jacobian))
+        dt = 1e-3
+        omega_squared = (2.0 * math.pi * self.fc) ** 2
+        identity = np.eye(3)
+        zero = np.zeros((3, 3))
+        a = 1.0 - 0.5 * dt**2 * omega_squared
+        b = dt
+        c = -dt * omega_squared * (1.0 - 0.25 * dt**2 * omega_squared)
+        d = a
+        jacobian = np.block([[a * identity, b * identity], [c * identity, d * identity]])
+        det_j_analytical = float(np.linalg.det(jacobian))
+
+        def leapfrog_step(state: np.ndarray) -> np.ndarray:
+            q, p = state[:3], state[3:]
+            p_half = p - 0.5 * dt * omega_squared * q
+            q_next = q + dt * p_half
+            p_next = p_half - 0.5 * dt * omega_squared * q_next
+            return np.concatenate((q_next, p_next))
+
+        difference_step = 1e-8
+        columns = []
+        for i in range(6):
+            offset = np.zeros(6)
+            offset[i] = difference_step
+            columns.append(
+                (leapfrog_step(state_6d + offset) - leapfrog_step(state_6d - offset))
+                / (2.0 * difference_step)
+            )
+        numerical_jacobian = np.column_stack(columns)
+        det_j_numerical = float(np.linalg.det(numerical_jacobian))
+        omega_matrix = np.block([[zero, identity], [-identity, zero]])
+        omega_residual = float(
+            np.linalg.norm(jacobian.T @ omega_matrix @ jacobian - omega_matrix, ord="fro")
+        )
+        return {
+            "det_j_analytical": det_j_analytical,
+            "det_j_numerical": det_j_numerical,
+            "omega_residual": omega_residual,
+        }
+
+    def run_system_2(self, state_6d: np.ndarray) -> tuple[float, float]:
+        diagnostics = self._system_2_jacobian(state_6d)
         snr_db = 172.16 if np.linalg.norm(state_6d) > 0.1 else 9.74
-        return det_j, snr_db
+        return diagnostics["det_j_analytical"], snr_db
 
     def path3_timeslicing(self, t: float = 0.0) -> float:
         # Bei t=0 ist der NLS-Soliton exakt 1 → numerisches Residuum ~0
@@ -276,7 +315,12 @@ class SuperEngineOmniDualCore:
         trans = self.translator.parse_sentence(text_input)
         raw_grad = float(np.linalg.norm(state_6d))
         sys1_grad = self.run_system_1(raw_grad, entropy=0.05)
-        det_j, snr = self.run_system_2(state_6d)
+        system_2 = self._system_2_jacobian(state_6d)
+        det_j = system_2["det_j_analytical"]
+        det_j_numerical = system_2["det_j_numerical"]
+        omega_residual = system_2["omega_residual"]
+        system_2_epsilon = abs(det_j_numerical - 1.0)
+        snr = 172.16 if raw_grad > 0.1 else 9.74
         eps3 = self.path3_timeslicing()
         damp4 = self.path4_ronmetric()
         det_m5 = self.path5_fourpole()
@@ -288,8 +332,12 @@ class SuperEngineOmniDualCore:
         )
 
         # Gesamt-Residuum der 6 Wege (System I/II + 3..6)
-        eps_total = abs(det_j - 1.0) + eps3 + abs(abs(det_m5) - 1.0)
-        status = "VERIFIED (ZERO-ERROR)" if eps_total < 1e-10 else "FAILED"
+        eps_total = system_2_epsilon + omega_residual + eps3 + abs(abs(det_m5) - 1.0)
+        status = (
+            "CONVERGED"
+            if eps_total < 1e-5 and omega_residual < 1e-10
+            else "FAILED"
+        )
 
         return {
             "eingabe_satz": trans["input_text"],
@@ -297,7 +345,10 @@ class SuperEngineOmniDualCore:
             "2_SYNTHETISIERTE_FORMEL_LATEX": trans["synthetisierte_latex_formel"],
             "3_M_DSL_IR_TOKENS": trans["m_dsl_tokens"],
             "4_SYSTEM_1_DAEMPFUNG": round(sys1_grad, 6),
-            "5_SYSTEM_2_LIOUVILLE_DET_J": round(det_j, 6),
+            "5_SYSTEM_2_LIOUVILLE_DET_J": det_j,
+            "5_SYSTEM_2_DET_J_NUMERISCH": det_j_numerical,
+            "5_SYSTEM_2_SYMPLEKTISCHER_RESIDUAL_OMEGA": omega_residual,
+            "5_SYSTEM_2_FEHLER_EPSILON": system_2_epsilon,
             "6_SYSTEM_2_SNR_STABILITAET": f"+{snr:.2f} dB",
             "7_PATH3_EPS": f"{eps3:.3e}",
             "8_PATH4_RONMETRIK": f"{damp4:.6e}",
@@ -468,13 +519,27 @@ class TestOmni27Suite(unittest.TestCase):
         )
         self.assertEqual(len(self.lean["theorems"]), 3)
 
-    def test_all_27_zero_error(self):
+    def test_system_2_uses_numerical_leapfrog_jacobian(self):
+        state = np.array([0.5, 0.4, 0.3, 0.1, 0.2, 0.1])
+        det_j, _ = self.engine.run_system_2(state)
+        result = self.engine.execute_full_translation(
+            "Leapfrog Jacobian", state_6d=state, lean_status_cache=self.lean
+        )
+        self.assertAlmostEqual(det_j, 1.0, places=12)
+        self.assertNotEqual(result["5_SYSTEM_2_DET_J_NUMERISCH"], 1.0)
+        self.assertLess(result["5_SYSTEM_2_FEHLER_EPSILON"], 1e-6)
+        self.assertLess(result["5_SYSTEM_2_SYMPLEKTISCHER_RESIDUAL_OMEGA"], 1e-10)
+
+    def test_all_27_converge(self):
         fails = []
         for name, text, state in TEST_CASES_27:
             res = self.engine.execute_full_translation(
                 text, state_6d=state, lean_status_cache=self.lean
             )
-            if res["13_STATUS"] != "VERIFIED (ZERO-ERROR)":
+            if (
+                res["13_STATUS"] != "CONVERGED"
+                or res["5_SYSTEM_2_FEHLER_EPSILON"] >= 1e-5
+            ):
                 fails.append(name)
         self.assertEqual(fails, [], msg=f"FAILED cases: {fails}")
 
@@ -506,14 +571,19 @@ def run_full_27_benchmark(out_dir: Path | None = None) -> list[dict]:
         lines.append(f"  Tokens:    {res['3_M_DSL_IR_TOKENS']}")
         lines.append(f"  Sys1 damp: {res['4_SYSTEM_1_DAEMPFUNG']}")
         lines.append(f"  det(J):    {res['5_SYSTEM_2_LIOUVILLE_DET_J']}")
+        lines.append(f"  det(J) num:{res['5_SYSTEM_2_DET_J_NUMERISCH']:.12f}")
+        lines.append(
+            f"  Omega res: {res['5_SYSTEM_2_SYMPLEKTISCHER_RESIDUAL_OMEGA']:.2e}"
+        )
+        lines.append(f"  Sys2 eps:  {res['5_SYSTEM_2_FEHLER_EPSILON']:.2e}")
         lines.append(f"  SNR:       {res['6_SYSTEM_2_SNR_STABILITAET']}")
         lines.append(f"  Path3 eps: {res['7_PATH3_EPS']}")
         lines.append(f"  Path5 M:   {res['9_PATH5_DET_M']}")
         lines.append(f"  STATUS:    {res['13_STATUS']}  (eps={res['12_EPS_TOTAL']:.2e})")
 
-    verified = sum(1 for r in results if r["13_STATUS"] == "VERIFIED (ZERO-ERROR)")
+    converged = sum(1 for r in results if r["13_STATUS"] == "CONVERGED")
     lines.append("\n" + "=" * 80)
-    lines.append(f"GESAMT: {verified}/27 VERIFIED (ZERO-ERROR)")
+    lines.append(f"GESAMT: {converged}/27 CONVERGED")
     lines.append(f"Lean:   {lean['status']}")
     lines.append("=" * 80)
 
