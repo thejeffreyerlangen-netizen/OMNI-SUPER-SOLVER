@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Mensah Super Omni or the external-repo audit bridges, please cite this software."
+title: "Mensah Super Omni — 6-Wege Verification Engine"
+authors:
+  - family-names: Mensah
+    given-names: Jeffrey
+    alias: Jeffreymensa
+abstract: >-
+  Dual-core (H² + QE6D) symplectic field-topology verification engine with six
+  orthogonal mathematical paths, Layer-3 Klartext/AST, Lean-4 structure theorems,
+  and audit bridges to public formal-math repositories.
+keywords:
+  - formal verification
+  - symplectic geometry
+  - Lean 4
+  - Millennium problems
+  - quantum geometric field topology
+license: MIT
+version: "13.0"
+date-released: "2026-12-30"

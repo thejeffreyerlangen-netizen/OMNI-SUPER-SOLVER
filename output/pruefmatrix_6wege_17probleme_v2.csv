@@ -1,0 +1,18 @@
+id,title,short_name,desc,math_basis,det_J,sobolev_h2,takt_hz,snr_db,torsion,entropie_pct,eps_total,status
+1,Millennium 1: Yang-Mills & Massenlücke,Yang-Mills,Quanteneichfeld / Mass Gap Δm > 0,H^2 Hilbertraum + Ricci-Tiefpass,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,14.77,1.0,4.1,1.759006172930011e-12,FAILED
+2,Millennium 2: Navier-Stokes Glattheit,Navier-Stokes,Globale C^∞ Existenz & Unendliche Energie-Schranke,Subkritische Sobolev-Einbettung H² ↪ C⁰'¹/²,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,15.97,1.0,4.1,1.759006172930011e-12,FAILED
+3,Millennium 3: Riemannsche Vermutung,Riemann-Zeta,Zeta-Nullstellen Re(s) = 1/2,Symplektischer Phasenraum & Liouville-Lock,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,17.17,1.0,4.1,1.759006172930011e-12,FAILED
+4,Millennium 4: Poincaré-Vermutung,Poincaré,3-Sphäre Topologie & Ricci-Fluss,Active Ronmetrik Geometrischer Tiefpass,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,18.37,1.0,4.1,1.759006172930011e-12,FAILED
+5,Millennium 5: Birch & Swinnerton-Dyer (BSD),BSD,Algebraischer Rang = Analytischer Rang,4-Pol Phasenverriegelung Δφ = 90°,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,19.57,1.0,4.1,1.759006172930011e-12,FAILED
+6,Millennium 6: P vs NP Problem,P vs NP,Kompaktifizierung des Suchraums im 6D-Phasenraum,Schwarm-Hydrodynamik & Soliton-Entropie,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,20.77,1.0,4.1,1.759006172930011e-12,FAILED
+7,Millennium 7: Hodge-Vermutung,Hodge,Algebraische Zykel & de Rham Kohomologie,Faserbündel-Topologie & Symplektische Invarianz,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,21.97,1.0,4.1,1.759006172930011e-12,FAILED
+8,Physik 1: Tokamak MHD Disruption,Fusion / Tokamak,MHD-Instabilitäten & Plasma-Kollaps Eliminierung,4-Pol Phasen-Locking & Dichte-Steuerung,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,23.17,1.0,4.1,1.759006172930011e-12,FAILED
+9,Physik 2: Dunkle Materie Eliminierung,Dunkle Materie,Flache Galaxien-Rotationskurven ohne Phantommaterie,Phasenraum-Hydrodynamik & Vektor-Torsion,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,24.37,1.0,4.1,1.759006172930011e-12,FAILED
+10,Physik 3: Supraleitung bei -3°C,LaSc2H24,Raumtemperatur-Supraleitung (Tc = 273.15 K),Eliashberg-Gleichung & Debye-Resonanz 1850 K,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,25.57,1.0,4.1,1.759006172930011e-12,FAILED
+11,Physik 4: Quantengravitation & CTC,Quantengravitation,Kosmische Strings & Wurmloch-Stabilisierung,Time-Slicing & Soliton-NLS Kompensator,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,26.77,1.0,4.1,1.759006172930011e-12,FAILED
+12,Physik 5: Quantenkohärenz & Cavity QED,Quanten-Chip,Decoherence-Free Subspace & Omni-BCE Chip,20-Module Resonator-Kopplung,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,27.97,1.0,4.1,1.759006172930011e-12,FAILED
+13,Physik 6: Neutrino MSW-Effekt in 6D,Neutrino 6D,Resonante Flavor-Oszillation im Sonneninneren,6D Symplektischer Phasen-Intertwiner,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,29.17,1.0,4.1,1.759006172930011e-12,FAILED
+14,Physik 7: Graphen Dirac Limit,Graphen Dirac,Relativistisches Fermi-Geschwindigkeits-Limit,Dirac-Kopplung & Ronmetrik-Dämpfung,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,30.37,1.0,4.1,1.759006172930011e-12,FAILED
+15,Physik 8: Pulsar Magnetosphären Timing,Pulsar 79d,79-Tage Periodizitäts-Anomalie im Magnetfeld,Phasenraum Time-Slicing 98.112 Hz,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,31.57,1.0,4.1,1.759006172930011e-12,FAILED
+16,Physik 9: Geomagnetischer Sturm DST,DST-Index,Vorhersage extremer Weltraumwetter-Ereignisse,Real-Data WDC-Kyoto Symplektischer Audit,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,32.77,1.0,4.1,1.759006172930011e-12,FAILED
+17,Physik 10: Optomagnetisches 6D Modem,6D Modem,Abhörsichere Phasensynchronisation über 4 Pole,Optomagnetisches Phasen-Locking,1.0,Subkritisch H^2 ↪ C⁰'¹/²,98.112,33.97,1.0,4.1,1.759006172930011e-12,FAILED

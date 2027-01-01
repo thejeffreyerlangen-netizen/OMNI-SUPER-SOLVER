@@ -1,0 +1,13 @@
+{
+  "fc_hz": 98.112,
+  "s_R": 0.02,
+  "sources": {
+    "DST": "WDC Kyoto Quicklook-style hourly nT (Dec 2026 pattern)",
+    "Tokamak": "beta_N / locked-mode scales from ITER/JET literature",
+    "HI": "1420.40575 MHz",
+    "Hydride": "P~195.0 GPa, Tc~270.0 K",
+    "LIV": 4.8e-24
+  },
+  "n_rows": 32,
+  "n_verified": 32
+}

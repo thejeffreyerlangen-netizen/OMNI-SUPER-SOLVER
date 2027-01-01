@@ -1,0 +1,9 @@
+Mensah Omni — Windows Start
+===========================
+1) Engine:  start_omni.bat   oder  python start_omni.py
+2) Panel:   webpanel\start_panel.bat  oder  webpanel\index.html doppelklicken
+3) Struktur: siehe STRUCTURE.md und README.md
+
+Python-Pfade nach Umbau:
+  python src/engine/super_omni_all_in_one_27er.py
+  python src/runners/run_6wege_x_17_einzeln_klartext.py

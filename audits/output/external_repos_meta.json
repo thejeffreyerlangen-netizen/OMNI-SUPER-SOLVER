@@ -1,0 +1,21 @@
+{
+  "utc": "2027-01-01T02:48:17.174055+00:00",
+  "n_claims": 9,
+  "sources": [
+    "DeepMind AlphaProof (ref)",
+    "Mensah Super Omni (eigen)",
+    "constantterm/gln",
+    "openai/math"
+  ],
+  "openai_math_public": {
+    "manuscripts": "~821",
+    "families": "~386",
+    "formalized_top_line_pct": "~42",
+    "bsd_lean": "OAI.NumberTheory.BSD / ComparatorChallenges/BSD.lean"
+  },
+  "constantterm_gln_public": {
+    "challenge_lines": "~37779",
+    "sorry_stubs_issue235": 516,
+    "comparator_targets": "3858 reported in community audits"
+  }
+}

@@ -1,0 +1,8 @@
+=== 4-Pol EM Field Harvesting Simulation ===
+Winkel:  0° -> Differenzsignal: 12.800 mV | SNR:  15.70 dB
+Winkel: 15° -> Differenzsignal: 12.364 mV | SNR:  15.40 dB
+Winkel: 30° -> Differenzsignal: 11.085 mV | SNR:  14.45 dB
+Winkel: 45° -> Differenzsignal:  9.051 mV | SNR:  12.69 dB
+Winkel: 60° -> Differenzsignal:  6.400 mV | SNR:   9.68 dB
+Winkel: 75° -> Differenzsignal:  3.313 mV | SNR:   3.96 dB
+Winkel: 90° -> Differenzsignal:  0.000 mV | SNR: -126.44 dB
